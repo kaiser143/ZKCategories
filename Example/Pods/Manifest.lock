@@ -4,12 +4,12 @@ PODS:
   - FBSnapshotTestCase/Core (2.1.4)
   - FBSnapshotTestCase/SwiftSupport (2.1.4):
     - FBSnapshotTestCase/Core
-  - ZKCategories (0.4.24):
-    - ZKCategories/Core (= 0.4.24)
-  - ZKCategories/Core (0.4.24)
+  - ZKCategories (0.4.28):
+    - ZKCategories/Core (= 0.4.28)
+  - ZKCategories/Core (0.4.28)
 
 DEPENDENCIES:
-  - FBSnapshotTestCase
+  - FBSnapshotTestCase (= 2.1.4)
   - ZKCategories (from `../`)
 
 SPEC REPOS:
@@ -22,8 +22,8 @@ EXTERNAL SOURCES:
 
 SPEC CHECKSUMS:
   FBSnapshotTestCase: 094f9f314decbabe373b87cc339bea235a63e07a
-  ZKCategories: c878a349fe4ffcb8c938abccc177507b3b7f8bf7
+  ZKCategories: b163fb0b53fb8a94af4db9a7ad671fce797e8e10
 
-PODFILE CHECKSUM: d40c9017cacea34e35aa46c64959233161125c1d
+PODFILE CHECKSUM: bbcb739ec91cd0f9273e8fd86ba31e8cd484ce70
 
 COCOAPODS: 1.16.2

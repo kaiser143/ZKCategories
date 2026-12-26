@@ -485,7 +485,8 @@ CG_INLINE void kai_view_border_radius(UIView *view, CGFloat radius, CGFloat widt
  * @param angle 某个圆角
  * @param radius 圆角半径
  */
-CG_INLINE void kai_view_singleFillet(UIView *view, UIRectCorner angle, CGFloat radius) ZK_API_DEPRECATED(layer.maskedCorners) {
+ZK_API_DEPRECATED(layer.maskedCorners)
+CG_INLINE void kai_view_singleFillet(UIView *view, UIRectCorner angle, CGFloat radius) {
     UIBezierPath *maskPath = [UIBezierPath bezierPathWithRoundedRect:view.bounds
                                                    byRoundingCorners:angle
                                                          cornerRadii:CGSizeMake(radius, radius)];
