@@ -16,14 +16,18 @@ NS_ASSUME_NONNULL_BEGIN
 @interface UIScreen (ZKAdd)
 
 /**
- 主屏的 scale。
+ 当前关联屏幕的 scale（内部走 `ZKScreenScale`）。
  
- @return 主屏 scale
+ @discussion 有 view 上下文时优先使用 `traitCollection.displayScale`。
+ @return 屏幕 scale
  */
 + (CGFloat)screenScale;
 
 /**
- 返回当前设备方向下的屏幕边界。
+ 返回当前界面方向下的屏幕边界。
+ 
+ @warning 这是物理屏边界，不代表分屏 / Stage Manager / 可缩放 scene 的可用区域。
+ 布局请使用 `view.bounds`、`UIApplication.applicationSize` 或 scene `effectiveGeometry`。
  
  @return 表示屏幕边界的矩形。
  @see    boundsForOrientation:
@@ -31,9 +35,10 @@ NS_ASSUME_NONNULL_BEGIN
 - (CGRect)currentBounds NS_EXTENSION_UNAVAILABLE_IOS("");
 
 /**
- 返回指定设备方向下的屏幕边界。
+ 返回指定界面方向下的屏幕边界。
  `UIScreen` 的 `bounds` 始终返回竖屏下的边界。
  
+ @warning 仅作屏幕几何参考，勿用于可缩放窗口的布局计算。
  @param orientation 用于获取屏幕边界的方向。
  @return 表示屏幕边界的矩形。
  @see  currentBounds

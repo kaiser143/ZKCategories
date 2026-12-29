@@ -226,23 +226,52 @@ static NSUInteger __internalOperationCount = 0;
 }
 
 + (CGSize)applicationSize {
-    /// applicationFrame 在 iPad 下返回的 size 要比 window 实际的 size 小，这个差值体现在 origin 上，所以用 origin + size 修正得到正确的大小。
+    __block CGSize size = CGSizeZero;
+    void (^resolve)(void) = ^{
+        UIApplication *app = [UIApplication sharedExtensionApplication];
+        UIWindow *window = app.kai_keyWindow;
+
+        // TN3192：可用空间跟 scene，而不是 UIScreen.main.bounds。
+        // iOS 26+：effectiveGeometry.coordinateSpace；更早版本用 UIWindowScene.coordinateSpace。
+        if (@available(iOS 13.0, *)) {
+            UIWindowScene *scene = window.windowScene;
+            if (scene) {
+                if (@available(iOS 26.0, *)) {
+                    size = scene.effectiveGeometry.coordinateSpace.bounds.size;
+                } else {
 #pragma clang diagnostic push
 #pragma clang diagnostic ignored "-Wdeprecated-declarations"
-    CGRect applicationFrame = [UIScreen mainScreen].applicationFrame;
+                    size = scene.coordinateSpace.bounds.size;
 #pragma clang diagnostic pop
-
-    CGSize applicationSize = CGSizeMake(applicationFrame.size.width + applicationFrame.origin.x, applicationFrame.size.height + applicationFrame.origin.y);
-    if (CGSizeEqualToSize(applicationSize, CGSizeZero)) {
-        // 实测 MacCatalystApp 通过 [UIScreen mainScreen].applicationFrame 拿不到大小，这里做一下保护
-        UIWindow *window = UIApplication.sharedApplication.kai_keyWindow;
-        if (window) {
-            applicationSize = window.bounds.size;
-        } else {
-            applicationSize = UIWindow.new.bounds.size;
+                }
+                if (!CGSizeEqualToSize(size, CGSizeZero)) return;
+            }
         }
+
+        if (window) {
+            size = window.bounds.size;
+            if (!CGSizeEqualToSize(size, CGSizeZero)) return;
+        }
+
+        // 旧路径兜底（extension / 尚未建窗时）
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+        CGRect applicationFrame = [UIScreen mainScreen].applicationFrame;
+#pragma clang diagnostic pop
+        // applicationFrame 在 iPad 下可能比实际 window 小，差值体现在 origin 上。
+        size = CGSizeMake(applicationFrame.size.width + applicationFrame.origin.x,
+                          applicationFrame.size.height + applicationFrame.origin.y);
+        if (CGSizeEqualToSize(size, CGSizeZero)) {
+            size = UIWindow.new.bounds.size;
+        }
+    };
+
+    if ([NSThread isMainThread]) {
+        resolve();
+    } else {
+        dispatch_sync(dispatch_get_main_queue(), resolve);
     }
-    return applicationSize;
+    return size;
 }
 
 - (UIWindow *)kai_keyWindow {

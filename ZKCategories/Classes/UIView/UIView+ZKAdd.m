@@ -83,7 +83,7 @@
     self.layer.shadowRadius       = radius;
     self.layer.shadowOpacity      = 1;
     self.layer.shouldRasterize    = YES;
-    self.layer.rasterizationScale = [UIScreen mainScreen].scale;
+    self.layer.rasterizationScale = self.traitCollection.displayScale;
 }
 
 - (void)removeAllSubviews {

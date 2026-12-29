@@ -8,7 +8,45 @@
 
 #import "ZKCGUtilities.h"
 #import <Accelerate/Accelerate.h>
+#import "UIApplication+ZKAdd.h"
 #import "UIView+ZKAdd.h"
+
+/// 优先从当前 keyWindow / WindowScene 取 UIScreen，避免依赖已弃用的 UIScreen.mainScreen。
+static UIScreen *ZKResolvedScreen(void) {
+    __block UIScreen *screen = nil;
+    void (^resolve)(void) = ^{
+        UIApplication *app = [UIApplication sharedExtensionApplication];
+        if (app) {
+            if (@available(iOS 13.0, *)) {
+                UIWindow *window = app.kai_keyWindow;
+                UIScreen *windowScreen = window.windowScene.screen;
+                if (windowScreen) {
+                    screen = windowScreen;
+                    return;
+                }
+                for (UIScene *scene in app.connectedScenes) {
+                    if (![scene isKindOfClass:[UIWindowScene class]]) continue;
+                    UIScreen *sceneScreen = ((UIWindowScene *)scene).screen;
+                    if (sceneScreen) {
+                        screen = sceneScreen;
+                        return;
+                    }
+                }
+            }
+        }
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+        screen = [UIScreen mainScreen];
+#pragma clang diagnostic pop
+    };
+
+    if ([NSThread isMainThread]) {
+        resolve();
+    } else {
+        dispatch_sync(dispatch_get_main_queue(), resolve);
+    }
+    return screen;
+}
 
 CGContextRef ZKCGContextCreateARGBBitmapContext(CGSize size, BOOL opaque, CGFloat scale) {
     size_t width  = ceil(size.width * scale);
@@ -44,20 +82,21 @@ CGContextRef ZKCGContextCreateGrayBitmapContext(CGSize size, CGFloat scale) {
     return context;
 }
 
-CGFloat ZKScreenScale() {
+CGFloat ZKScreenScale(void) {
     static CGFloat scale;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        scale = [UIScreen mainScreen].scale;
+        scale = ZKResolvedScreen().scale;
     });
     return scale;
 }
 
-CGSize ZKScreenSize() {
+CGSize ZKScreenSize(void) {
     static CGSize size;
     static dispatch_once_t onceToken;
     dispatch_once(&onceToken, ^{
-        size = [UIScreen mainScreen].bounds.size;
+        // 设备主屏竖屏参考尺寸；布局 / 分屏 / 可缩放窗口请用 UIApplication.applicationSize。
+        size = ZKResolvedScreen().bounds.size;
         if (size.height < size.width) {
             CGFloat tmp = size.height;
             size.height = size.width;

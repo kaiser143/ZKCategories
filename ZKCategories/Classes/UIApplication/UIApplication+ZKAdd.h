@@ -61,8 +61,13 @@ NS_ASSUME_NONNULL_BEGIN
 @property (nonatomic, readonly) NSArray<UIWindow *> *kai_allWindows;
 
 /**
- 在 iPad 分屏模式下可获得实际运行区域的窗口大小，如需适配 iPad 分屏，建议用这个方法来代替 [UIScreen mainScreen].bounds.size
- @return 应用运行的窗口大小
+ 当前激活 Scene / keyWindow 的实际可用尺寸。
+ 
+ 优先读取 scene 坐标空间（iOS 26+ 为 `effectiveGeometry.coordinateSpace`，更早为 `UIWindowScene.coordinateSpace`），
+ 否则回退 `keyWindow.bounds`。适配分屏、Stage Manager、可缩放窗口时应使用本属性，
+ 而不是 `ZKScreenSize` / `UIScreen.mainScreen.bounds`。
+ 
+ @return 应用当前运行区域大小（点）
  */
 @property(class, nonatomic, readonly) CGSize applicationSize;
 

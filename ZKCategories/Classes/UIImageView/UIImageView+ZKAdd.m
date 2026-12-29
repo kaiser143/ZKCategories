@@ -9,6 +9,7 @@
 #import "NSNumber+ZKAdd.h"
 #import "NSObject+ZKAdd.h"
 #import "UIImageView+ZKAdd.h"
+#import "ZKCGUtilities.h"
 
 @interface UIImageView ()
 
@@ -106,7 +107,7 @@
 
 - (void)updateImage:(UIImage *)image withRadius:(CGFloat)radius withCorner:(UIRectCorner)corner {
     CGSize size       = self.bounds.size;
-    CGFloat scale     = [UIScreen mainScreen].scale;
+    CGFloat scale     = self.traitCollection.displayScale > 0 ? self.traitCollection.displayScale : ZKScreenScale();
     CGSize resultSize = CGSizeMake(radius, radius);
     if (size.width <= 0 || size.height <= 0) return;
 

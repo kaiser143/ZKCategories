@@ -10,6 +10,7 @@
 #import "ZKCategoriesMacro.h"
 #import "NSObject+ZKAdd.h"
 #import "NSNumber+ZKAdd.h"
+#import "UIApplication+ZKAdd.h"
 #import "UIView+ZKAdd.h"
 #import "ZKCGUtilities.h"
 
@@ -381,21 +382,9 @@ static inline UIViewAnimationOptions UIViewAnimationCurveToAnimationOptions(UIVi
     if (!self.keyboardView || self.keyboardView.hidden)
         return;
 
-    CGRect screenRect    = [[UIScreen mainScreen] bounds];
-    CGFloat screenHeight = screenRect.size.height;
-
-    UIWindow *panWindow = self.window;
-    if (!panWindow && @available(iOS 15.0, *)) {
-        for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
-            if (![scene isKindOfClass:[UIWindowScene class]]) continue;
-            if (scene.activationState != UISceneActivationStateForegroundActive) continue;
-            panWindow = [(UIWindowScene *)scene keyWindow];
-            if (panWindow) break;
-        }
-    }
-    if (!panWindow && @available(iOS 13.0, *)) {
-        panWindow = [UIApplication sharedApplication].windows.firstObject;
-    }
+    // TN3192：用当前 window / scene 高度，而不是 UIScreen.main.bounds。
+    UIWindow *panWindow = self.window ?: UIApplication.sharedApplication.kai_keyWindow;
+    CGFloat containerHeight = panWindow ? panWindow.bounds.size.height : UIApplication.applicationSize.height;
     UIView *gestureView = panWindow ?: self.superview;
     CGPoint location    = [pan locationInView:gestureView];
     location.y += self.messageInputBarHeight;
@@ -413,7 +402,7 @@ static inline UIViewAnimationOptions UIViewAnimationCurveToAnimationOptions(UIVi
                     options:UIViewAnimationOptionCurveEaseOut
                     animations:^{
                         self.keyboardView.frame = CGRectMake(0.0f,
-                                                             screenHeight,
+                                                             containerHeight,
                                                              self.keyboardView.frame.size.width,
                                                              self.keyboardView.frame.size.height);
 
@@ -457,7 +446,7 @@ static inline UIViewAnimationOptions UIViewAnimationCurveToAnimationOptions(UIVi
 
                 CGFloat newKeyboardY = self.previousKeyboardY + (location.y - self.previousKeyboardY);
                 newKeyboardY         = newKeyboardY < self.previousKeyboardY ? self.previousKeyboardY : newKeyboardY;
-                newKeyboardY         = newKeyboardY > screenHeight ? screenHeight : newKeyboardY;
+                newKeyboardY         = newKeyboardY > containerHeight ? containerHeight : newKeyboardY;
 
                 self.keyboardView.frame = CGRectMake(0.0f,
                                                      newKeyboardY,
@@ -547,8 +536,15 @@ static inline UIViewAnimationOptions UIViewAnimationCurveToAnimationOptions(UIVi
 
 //location_X可自己定义,其代表的是滑动返回距左边的有效长度
 - (BOOL)__kai_interactivePopEnable:(UIGestureRecognizer *)gestureRecognizer {
-    //是滑动返回距左边的有效长度
-    int location_X = ZKScreenSize().width * 0.15;
+    // 用当前 scrollView 宽度，避免分屏 / 可缩放窗口下 ZKScreenSize 偏大。
+    CGFloat containerWidth = self.bounds.size.width;
+    if (containerWidth <= 0) {
+        containerWidth = self.window.bounds.size.width;
+    }
+    if (containerWidth <= 0) {
+        containerWidth = UIApplication.applicationSize.width;
+    }
+    int location_X = (int)(containerWidth * 0.15);
     if (gestureRecognizer == self.panGestureRecognizer) {
         UIPanGestureRecognizer *pan    = (UIPanGestureRecognizer *)gestureRecognizer;
         CGPoint point                  = [pan translationInView:self];
@@ -558,7 +554,8 @@ static inline UIViewAnimationOptions UIViewAnimationCurveToAnimationOptions(UIVi
 
             //这是允许每张图片都可实现滑动返回
             int temp1    = location.x;
-            int temp2    = ZKScreenSize().width;
+            int temp2    = (int)containerWidth;
+            if (temp2 <= 0) return NO;
             NSInteger XX = temp1 % temp2;
             return (point.x > 0 && XX < location_X);
         }

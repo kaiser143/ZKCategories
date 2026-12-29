@@ -7,6 +7,7 @@
 //
 
 #import "NSObject+ZKAdd.h"
+#import "UIApplication+ZKAdd.h"
 #import "UINavigationController+ZKAdd.h"
 #import "UIViewController+ZKAdd.h"
 
@@ -136,7 +137,7 @@
     if (self.parentViewController)
         [self.parentViewController presentViewController:newViewController animated:animated completion:nil];
     else {
-        UIViewController *rootViewController = [[UIApplication sharedApplication].windows firstObject].rootViewController;
+        UIViewController *rootViewController = UIApplication.sharedApplication.kai_keyWindow.rootViewController;
         while (rootViewController.presentedViewController) {
             rootViewController = rootViewController.presentedViewController;
         }

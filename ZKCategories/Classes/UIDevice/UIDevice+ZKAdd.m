@@ -7,6 +7,7 @@
 //
 
 #import "NSString+ZKAdd.h"
+#import "UIApplication+ZKAdd.h"
 #import "UIDevice+ZKAdd.h"
 #import "ZKCategoriesMacro.h"
 #include <arpa/inet.h>
@@ -33,26 +34,11 @@ ZKSYNTH_DUMMY_CLASS(UIDevice_ZKAdd)
 - (BOOL)iPhoneX {
     if (UIDevice.currentDevice.userInterfaceIdiom != UIUserInterfaceIdiomPhone) return NO;
 
-    BOOL returnValue = NO;
-    UIWindow *window = nil;
-    if (@available(iOS 15.0, *)) {
-        for (UIScene *scene in [UIApplication sharedApplication].connectedScenes) {
-            if (scene.activationState != UISceneActivationStateForegroundActive) continue;
-            if (![scene isKindOfClass:[UIWindowScene class]]) continue;
-            window = [(UIWindowScene *)scene keyWindow];
-            if (window) break;
-        }
-    }
-    if (!window && @available(iOS 13.0, *)) {
-        window = [UIApplication sharedApplication].windows.firstObject;
-    }
+    UIWindow *window = UIApplication.sharedApplication.kai_keyWindow;
     if (window) {
-        returnValue = window.safeAreaInsets.bottom > 0;
-    } else if (@available(iOS 11.0, *)) {
-        returnValue = [UIApplication sharedApplication].keyWindow.safeAreaInsets.bottom > 0;
+        return window.safeAreaInsets.bottom > 0;
     }
-
-    return returnValue;
+    return NO;
 }
 
 - (BOOL)isPad {

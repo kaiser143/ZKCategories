@@ -8,6 +8,7 @@
 #import "WKWebView+ZKAdd.h"
 #import "UIView+ZKAdd.h"
 #import "ZKCategoriesMacro.h"
+#import "ZKCGUtilities.h"
 
 FOUNDATION_STATIC_INLINE void clearWebViewCacheFolderByType(NSString *cacheType) {
     
@@ -97,7 +98,7 @@ FOUNDATION_STATIC_INLINE void clearWebViewCacheFolderByType(NSString *cacheType)
     // Divide
     float page = floorf(self.scrollView.contentSize.height/self.bounds.size.height);
     
-    UIGraphicsBeginImageContextWithOptions(self.scrollView.contentSize, NO, [UIScreen mainScreen].scale);
+    UIGraphicsBeginImageContextWithOptions(self.scrollView.contentSize, NO, self.traitCollection.displayScale > 0 ? self.traitCollection.displayScale : ZKScreenScale());
     
     [self KAIContentScrollPageDraw:0 maxIndex:(int)page drawCallback:^{
         UIImage *capturedImage = UIGraphicsGetImageFromCurrentImageContext();

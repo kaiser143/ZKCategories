@@ -236,7 +236,7 @@ static NSTimeInterval _kai_CGImageSourceGetGIFFrameDelayAtIndex(CGImageSourceRef
     if (emoji.length == 0) return nil;
     if (size < 1) return nil;
 
-    CGFloat scale  = [UIScreen mainScreen].scale;
+    CGFloat scale  = ZKScreenScale();
     CTFontRef font = CTFontCreateWithName(CFSTR("AppleColorEmoji"), size * scale, NULL);
     if (!font) return nil;
 
@@ -279,7 +279,7 @@ static NSTimeInterval _kai_CGImageSourceGetGIFFrameDelayAtIndex(CGImageSourceRef
 
     CGRect pdfRect             = CGPDFPageGetBoxRect(page, kCGPDFCropBox);
     CGSize pdfSize             = resize ? size : pdfRect.size;
-    CGFloat scale              = [UIScreen mainScreen].scale;
+    CGFloat scale              = ZKScreenScale();
     CGColorSpaceRef colorSpace = CGColorSpaceCreateDeviceRGB();
     CGContextRef ctx           = CGBitmapContextCreate(NULL, pdfSize.width * scale, pdfSize.height * scale, 8, 0, colorSpace, kCGBitmapByteOrderDefault | kCGImageAlphaPremultipliedFirst);
     if (!ctx) {
@@ -380,7 +380,7 @@ static NSTimeInterval _kai_CGImageSourceGetGIFFrameDelayAtIndex(CGImageSourceRef
     if (extra == nil) return outputImage;
 
     // 给二维码加 logo 图
-    UIGraphicsBeginImageContextWithOptions(outputImage.size, NO, [[UIScreen mainScreen] scale]);
+    UIGraphicsBeginImageContextWithOptions(outputImage.size, NO, ZKScreenScale());
     [outputImage drawInRect:CGRectMake(0, 0, size.width, size.height)];
     CGFloat waterImagesizeWidth  = size.width * 0.2;
     CGFloat waterImagesizeHeight = size.height * 0.2;

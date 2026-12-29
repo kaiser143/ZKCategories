@@ -8,30 +8,44 @@
 
 #import "UIScreen+ZKAdd.h"
 #import "ZKCategoriesMacro.h"
+#import "UIApplication+ZKAdd.h"
 #import "UIDevice+ZKAdd.h"
+#import "ZKCGUtilities.h"
 
 ZKSYNTH_DUMMY_CLASS(UIScreen_ZKAdd);
 
 @implementation UIScreen (ZKAdd)
 
 + (CGFloat)screenScale {
-    static CGFloat screenScale = 0.0;
-    static dispatch_once_t onceToken;
-    dispatch_once(&onceToken, ^{
-        if ([NSThread isMainThread]) {
-            screenScale = [[UIScreen mainScreen] scale];
-        } else {
-            dispatch_sync(dispatch_get_main_queue(), ^{
-                screenScale = [[UIScreen mainScreen] scale];
-            });
-        }
-    });
-    return screenScale;
+    return ZKScreenScale();
 }
 
 #ifdef __IPHONE_OS_VERSION_MIN_REQUIRED
 - (CGRect)currentBounds {
-    return [self boundsForOrientation:[[UIApplication sharedApplication] statusBarOrientation]];
+    UIInterfaceOrientation orientation = UIInterfaceOrientationPortrait;
+    UIWindow *window = [UIApplication sharedExtensionApplication].kai_keyWindow;
+    if (@available(iOS 16.0, *)) {
+        UIWindowScene *scene = window.windowScene;
+        if (scene) {
+            orientation = scene.effectiveGeometry.interfaceOrientation;
+            return [self boundsForOrientation:orientation];
+        }
+    }
+    if (@available(iOS 13.0, *)) {
+        UIWindowScene *scene = window.windowScene;
+        if (scene) {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+            orientation = scene.interfaceOrientation;
+#pragma clang diagnostic pop
+            return [self boundsForOrientation:orientation];
+        }
+    }
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    orientation = [[UIApplication sharedApplication] statusBarOrientation];
+#pragma clang diagnostic pop
+    return [self boundsForOrientation:orientation];
 }
 #endif
 
@@ -49,7 +63,12 @@ ZKSYNTH_DUMMY_CLASS(UIScreen_ZKAdd);
 - (CGSize)sizeInPixel {
     CGSize size = CGSizeZero;
 
-    if ([[UIScreen mainScreen] isEqual:self]) {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    BOOL isPrimaryScreen = [[UIScreen mainScreen] isEqual:self];
+#pragma clang diagnostic pop
+
+    if (isPrimaryScreen) {
         NSString *model = [UIDevice currentDevice].machineModel;
 
         if ([model hasPrefix:@"iPhone"]) {
@@ -82,7 +101,11 @@ ZKSYNTH_DUMMY_CLASS(UIScreen_ZKAdd);
 }
 
 - (CGFloat)pixelsPerInch {
-    if (![[UIScreen mainScreen] isEqual:self]) {
+#pragma clang diagnostic push
+#pragma clang diagnostic ignored "-Wdeprecated-declarations"
+    BOOL isPrimaryScreen = [[UIScreen mainScreen] isEqual:self];
+#pragma clang diagnostic pop
+    if (!isPrimaryScreen) {
         return 326;
     }
 

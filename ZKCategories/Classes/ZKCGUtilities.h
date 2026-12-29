@@ -25,10 +25,13 @@ CGContextRef _Nullable ZKCGContextCreateGrayBitmapContext(CGSize size, CGFloat s
 
 
 
-/// 获取主屏 scale。
+/// 获取当前关联屏幕的 scale（优先 WindowScene.screen，否则回退 mainScreen）。
+/// @discussion 有 view 上下文时优先使用 `traitCollection.displayScale`。
 CGFloat ZKScreenScale(void);
 
-/// 获取主屏尺寸（竖屏下高度大于宽度）。
+/// 获取设备主屏竖屏参考尺寸（高度 ≥ 宽度）。
+/// @discussion 仅作设备参考值，不反映分屏 / Stage Manager / 可缩放 scene 的实际可用区域。
+/// 布局请使用 `UIApplication.applicationSize`、`view.bounds` 或 `UIWindowScene.effectiveGeometry`。
 CGSize ZKScreenSize(void);
 
 
@@ -497,22 +500,20 @@ CG_INLINE void kai_view_singleFillet(UIView *view, UIRectCorner angle, CGFloat r
 }
 
 
-// 主屏 scale
+// 屏幕 scale（有 view 时优先 traitCollection.displayScale）
 #ifndef kScreenScale
 #define kScreenScale ZKScreenScale()
 #endif
 
-// 主屏尺寸（竖屏）
+// 设备主屏竖屏参考尺寸（布局请用 UIApplication.applicationSize）
 #ifndef kScreenSize
 #define kScreenSize ZKScreenSize()
 #endif
 
-// 主屏宽度（竖屏）
 #ifndef kScreenWidth
 #define kScreenWidth ZKScreenSize().width
 #endif
 
-// 主屏高度（竖屏）
 #ifndef kScreenHeight
 #define kScreenHeight ZKScreenSize().height
 #endif
